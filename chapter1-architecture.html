@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我大明长生者 - 皇帝生存挑战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Noto Serif SC", "Source Han Serif CN", serif;
+            background: #1a1a1a;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),
+                url('https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1200&h=800&fit=crop');
+            background-size: cover;
+            background-attachment: fixed;
+            color: #d4af37;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(20, 15, 15, 0.92);
+            border: 2px solid #d4af37;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.3);
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #d4af3780;
+        }
+
+        .game-header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .game-header .subtitle {
+            color: #a08020;
+            font-size: 1rem;
+        }
+
+        /* 皇帝信息栏 */
+        .emperor-info {
+            background: rgba(50, 35, 20, 0.6);
+            border: 1px solid #d4af3760;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .emperor-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .year-display {
+            color: #a08020;
+        }
+
+        /* 属性条（调试用，正式版隐藏）*/
+        .attributes-debug {
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .attr-bar {
+            margin-bottom: 8px;
+        }
+
+        .attr-label {
+            display: inline-block;
+            width: 60px;
+            color: #a08020;
+            font-size: 0.9rem;
+        }
+
+        .bar-container {
+            display: inline-block;
+            width: 200px;
+            height: 16px;
+            background: #332200;
+            border: 1px solid #d4af3760;
+            border-radius: 8px;
+            overflow: hidden;
+            vertical-align: middle;
+        }
+
+        .bar-fill {
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .bar-fill.safe {
+            background: linear-gradient(90deg, #4a90e2, #50e3c2);
+        }
+
+        .bar-fill.danger {
+            background: linear-gradient(90deg, #e24a4a, #e35050);
+        }
+
+        .attr-value {
+            display: inline-block;
+            width: 40px;
+            text-align: right;
+            margin-left: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* 事件内容区 */
+        .event-container {
+            margin-bottom: 25px;
+        }
+
+        .event-background {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #e6d79e;
+            margin-bottom: 20px;
+            text-indent: 2em;
+        }
+
+        /* 选项列表 */
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .choice-button {
+            background: rgba(80, 55, 20, 0.6);
+            border: 1px solid #d4af3780;
+            border-radius: 6px;
+            padding: 15px 20px;
+            color: #e6d79e;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .choice-button:hover {
+            background: rgba(120, 85, 30, 0.8);
+            border-color: #d4af37;
+            transform: translateX(5px);
+            box-shadow: -3px 0 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .choice-button .choice-text {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .choice-button .choice-desc {
+            font-size: 0.9rem;
+            color: #a08020;
+        }
+
+        /* 结果弹窗 */
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .result-modal.active {
+            display: flex;
+        }
+
+        .result-content {
+            background: rgba(20, 15, 15, 0.98);
+            border: 2px solid #d4af37;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 700px;
+            width: 90%;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .result-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #e6d79e;
+            margin-bottom: 20px;
+        }
+
+        .result-button {
+            display: block;
+            margin: 0 auto;
+            background: rgba(80, 55, 20, 0.8);
+            border: 1px solid #d4af37;
+            color: #d4af37;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .result-button:hover {
+            background: rgba(120, 85, 30, 1);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Game Over 样式 */
+        .game-over .result-title {
+            color: #e24a4a;
+        }
+
+        .victory .result-title {
+            color: #50e3c2;
+        }
+
+        /* 底部控制栏 */
+        .game-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #d4af3740;
+        }
+
+        .footer-button {
+            background: transparent;
+            border: 1px solid #d4af3780;
+            color: #d4af37;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .footer-button:hover {
+            background: rgba(212, 175, 55, 0.15);
+        }
+
+        .turn-counter {
+            color: #a08020;
+            font-size: 0.9rem;
+        }
+
+        /* 开局首页 */
+        .start-screen {
+            display: block;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .start-screen.hidden {
+            display: none;
+        }
+
+        .start-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+        }
+
+        .start-description {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #e6d79e;
+            margin-bottom: 30px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .start-button {
+            background: rgba(80, 55, 20, 0.8);
+            border: 2px solid #d4af37;
+            color: #d4af37;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .start-button:hover {
+            background: rgba(120, 85, 30, 1);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .game-container {
+                padding: 20px 15px;
+            }
+            .game-header h1 {
+                font-size: 1.5rem;
+            }
+            .start-title {
+                font-size: 1.8rem;
+            }
+            .event-background {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- 开局界面 -->
+        <div id="startScreen" class="start-screen">
+            <h1 class="start-title">我大明长生者</h1>
+            <h2 style="margin-bottom: 20px; color: #a08020;">皇帝生存挑战</h2>
+            <div class="start-description">
+                <p>你就是大明皇帝，从开国皇帝朱元璋开始，一步一步经历每一位君主。</p>
+                <p>你的每一次选择，都会影响大明的国运。五大属性隐藏在幕后，任意属性出了问题，大明就会灭亡。</p>
+                <p>目标：让大明国祚延续得越久越好。你能改变历史吗？</p>
+            </div>
+            <button class="start-button" onclick="game.startGame()">新游戏 · 从朱元璋开始</button>
+            <div style="margin-top: 20px;">
+                <button class="footer-button" onclick="game.continueGame()">继续上次游戏</button>
+                <label style="margin-left: 15px; color: #a08020; font-size: 0.9rem;">
+                    <input type="checkbox" id="showAttributes" onchange="game.toggleDebug()"> 显示属性（调试）
+                </label>
+            </div>
+        </div>
+
+        <!-- 游戏界面 -->
+        <div id="gameScreen" style="display: none;">
+            <div class="game-header">
+                <h1>我大明长生者</h1>
+                <div class="subtitle">皇帝生存挑战</div>
+            </div>
+
+            <div class="emperor-info">
+                <div>
+                    <span class="emperor-name" id="emperorName"></span>
+                </div>
+                <div class="year-display" id="yearDisplay"></div>
+            </div>
+
+            <div class="attributes-debug" id="attributesDebug">
+                <div class="attr-bar">
+                    <span class="attr-label">皇权</span>
+                    <span class="bar-container">
+                        <span class="bar-fill" id="bar-imperialPower"></span>
+                    </span>
+                    <span class="attr-value" id="val-imperialPower"></span>
+                </div>
+                <div class="attr-bar">
+                    <span class="attr-label">吏治</span>
+                    <span class="bar-container">
+                        <span class="bar-fill" id="bar-bureaucracy"></span>
+                    </span>
+                    <span class="attr-value" id="val-bureaucracy"></span>
+                </div>
+                <div class="attr-bar">
+                    <span class="attr-label">民生</span>
+                    <span class="bar-container">
+                        <span class="bar-fill" id="bar-people"></span>
+                    </span>
+                    <span class="attr-value" id="val-people"></span>
+                </div>
+                <div class="attr-bar">
+                    <span class="attr-label">边患</span>
+                    <span class="bar-container">
+                        <span class="bar-fill" id="bar-border"></span>
+                    </span>
+                    <span class="attr-value" id="val-border"></span>
+                </div>
+                <div class="attr-bar">
+                    <span class="attr-label">财政</span>
+                    <span class="bar-container">
+                        <span class="bar-fill" id="bar-treasury"></span>
+                    </span>
+                    <span class="attr-value" id="val-treasury"></span>
+                </div>
+            </div>
+
+            <div class="event-container">
+                <div class="event-background" id="eventBackground"></div>
+                <div class="choices-container" id="choicesContainer"></div>
+            </div>
+
+            <div class="game-footer">
+                <div>
+                    <button class="footer-button" onclick="game.restartGame()">重新开始</button>
+                    <button class="footer-button" onclick="game.saveGame()">保存游戏</button>
+                </div>
+                <div class="turn-counter" id="turnCounter"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果弹窗 -->
+    <div class="result-modal" id="resultModal">
+        <div class="result-content" id="resultContent">
+            <h2 class="result-title" id="resultTitle"></h2>
+            <div class="result-text" id="resultText"></div>
+            <button class="result-button" id="resultButton" onclick="game.closeResult()">继续</button>
+        </div>
+    </div>
+
+    <script>
+        // 五大核心属性
+        class Attributes {
+            constructor(imperialPower = 25, bureaucracy = 35, people = 30, border = 50, treasury = 30) {
+                this.imperialPower = imperialPower;   // 皇权
+                this.bureaucracy = bureaucracy;      // 吏治
+                this.people = people;                // 民生
+                this.border = border;                // 边患
+                this.treasury = treasury;            // 财政
+            }
+
+            // 应用选择后的属性变化
+            apply(changes) {
+                for (const [key, value] of Object.entries(changes)) {
+                    if (this.hasOwnProperty(key)) {
+                        this[key] += value;
+                        // 限制在 0-100
+                        this[key] = Math.max(0, Math.min(100, this[key]));
+                    }
+                }
+            }
+
+            // 检查是否有属性出了安全区间
+            checkGameOver() {
+                // 皇权 <20 或 >80 → 游戏结束
+                if (this.imperialPower < 20 || this.imperialPower > 80) {
+                    return {
+                        gameOver: true,
+                        reason: this.imperialPower < 20 
+                            ? "皇权旁落，权臣或宦官当道，政令不出宫门，大明已经名存实亡。"
+                            : "过度集权，事必躬亲，官僚体系瘫痪，国家机器运转不灵。"
+                    };
+                }
+                // 吏治
+                if (this.bureaucracy < 20 || this.bureaucracy > 80) {
+                    return {
+                        gameOver: true,
+                        reason: this.bureaucracy < 20
+                            ? "贪污腐败遍地，官逼民反，各地百姓揭竿而起。"
+                            : "党争激烈，互相倾轧，无人办事，朝堂一片乌烟瘴气。"
+                    };
+                }
+                // 民生
+                if (this.people < 20 || this.people > 80) {
+                    return {
+                        gameOver: true,
+                        reason: this.people < 20
+                            ? "饥荒连年，流民四起，起义烽火已经燎原。"
+                            : "人口爆炸，土地兼并严重，无地农民遍地皆是，天下已经不稳。"
+                    };
+                }
+                // 边患
+                if (this.border > 80) {
+                    return {
+                        gameOver: true,
+                        reason: "外敌入侵，边关沦陷，胡马已经渡江南下。"
+                    };
+                }
+                // 财政
+                if (this.treasury < 20 || this.treasury > 80) {
+                    return {
+                        gameOver: true,
+                        reason: this.treasury < 20
+                            ? "国库空虚，军饷都发不出，军队哗变，财政彻底崩溃。"
+                            : "苛捐杂税繁重，民不聊生，百姓苦不堪言。"
+                    };
+                }
+                return { gameOver: false };
+            }
+
+            clone() {
+                return new Attributes(
+                    this.imperialPower,
+                    this.bureaucracy,
+                    this.people,
+                    this.border,
+                    this.treasury
+                );
+            }
+        }
+
+        // 选项类
+        class Choice {
+            constructor(text, description, changes) {
+                this.text = text;           // 选项文字
+                this.description = description; // 描述（结果描述，选择后才显示）
+                this.changes = changes;     // 属性变化 {key: delta}
+            }
+        }
+
+        // 事件类
+        class GameEvent {
+            constructor(id, emperor, year, background, choices) {
+                this.id = id;
+                this.emperor = emperor;     // 当前皇帝
+                this.year = year;            // 年份
+                this.background = background; // 背景描述
+                this.choices = choices;      // 选项数组
+            }
+        }
+
+        // 皇帝阶段
+        class EmperorStage {
+            constructor(name, eraName, startYear, initialAttrs, events) {
+                this.name = name;
+                this.eraName = eraName;
+                this.startYear = startYear;
+                this.initialAttrs = initialAttrs;
+                this.events = events;        // 事件ID列表
+            }
+        }
+
+        // 主游戏类
+        class MingEmperorGame {
+            constructor() {
+                this.attributes = null;
+                this.currentEmperor = null;
+                this.currentEventIndex = 0;
+                this.turnCount = 0;
+                this.debugMode = false;
+                this.allEvents = new Map();
+                this.pendingCallback = null;
+                this.initEvents();
+            }
+
+            // 初始化朱元璋的所有事件（来自 taizu-events.md）
+            initEvents() {
+                // 事件 1: 开局 - 皇觉寺为僧
+                this.allEvents.set('taizu-001', new GameEvent(
+                    'taizu-001',
+                    '朱元璋',
+                    '1344',
+                    '你叫朱重八，安徽凤阳人。16岁那年，淮河瘟疫，父母兄长都饿死了。你家里穷得连埋人的地都没有。地主刘德不肯给你地，你走投无路，去皇觉寺当了和尚混饭吃。结果没多久，寺里也闹饥荒，方丈让大家散伙自己去找饭吃。你站在皇觉寺门口，天下大乱，你该去哪儿？',
+                    [
+                        new Choice(
+                            '去投郭子兴的红巾军',
+                            '你拉起杆子造反，把脑袋别在裤腰带上干革命，虽然风险大，但说不定就能闯出一片天。',
+                            { imperialPower: 10, border: 15, people: -10 }
+                        ),
+                        new Choice(
+                            '留皇觉寺种地，苟全性命',
+                            '你安安分分当和尚，说不定哪天元军打来，说你通贼，脑袋就没了。',
+                            { imperialPower: -20, border: -5, people: 5 }
+                        ),
+                        new Choice(
+                            '去山里当土匪，抢大户过日子',
+                            '你占山为王，饿不死，但也成不了气候，迟早被官兵剿灭。',
+                            { imperialPower: -5, border: 10, people: -15 }
+                        )
+                    ]
+                ));
+
+                // 事件 2: 投奔濠州红巾军
+                this.allEvents.set('taizu-002', new GameEvent(
+                    'taizu-002',
+                    '朱元璋',
+                    '1352',
+                    '你投了郭子兴，郭子兴看你相貌奇特，把养女马秀英嫁给了你。现在濠州城里好几股红巾军，孙德崖和郭子兴不和，互相勾心斗角，你怎么办？',
+                    [
+                        new Choice(
+                            '紧紧跟着郭子兴，帮他对付孙德崖',
+                            '郭子兴信任你，你地位上升，但濠州内耗越来越严重。',
+                            { imperialPower: 15, bureaucracy: -5, border: 5 }
+                        ),
+                        new Choice(
+                            '保持中立，两边不得罪',
+                            '谁也不得罪，但谁也不真信任你。',
+                            { imperialPower: 0, bureaucracy: 5, border: 0 }
+                        ),
+                        new Choice(
+                            '自己拉一支队伍出去打地盘',
+                            '你带走了徐达汤和这些乡亲，自己去滁州开辟根据地，风险大，但前途自己掌握。',
+                            { imperialPower: 5, bureaucracy: 5, border: 10 }
+                        )
+                    ]
+                ));
+
+                // 事件 3: 打下滁州，岳父来投
+                this.allEvents.set('taizu-003', new GameEvent(
+                    'taizu-003',
+                    '朱元璋',
+                    '1353',
+                    '郭子兴被孙德崖赶出来了，走投无路来投奔你。你现在有三万兵马，滁州城站稳了脚跟。你怎么对待你老岳父？',
+                    [
+                        new Choice(
+                            '让出统帅位置，奉岳父为主',
+                            '你赢得了忠义名声，各路豪杰更佩服你了，郭子兴死后你顺理成章接班。',
+                            { imperialPower: 5, bureaucracy: 15, people: 5 }
+                        ),
+                        new Choice(
+                            '架空岳父，自己掌权',
+                            '你掌握了实权，但有人说你忘恩负义。',
+                            { imperialPower: 15, bureaucracy: -10 }
+                        ),
+                        new Choice(
+                            '送给岳父金银财宝，让他去别的地方养老',
+                            '你保住了权力，也给了岳父面子。',
+                            { imperialPower: 10, bureaucracy: -5 }
+                        )
+                    ]
+                ));
+
+                // 事件 4: 小明王韩林儿
+                this.allEvents.set('taizu-004', new GameEvent(
+                    'taizu-004',
+                    '朱元璋',
+                    '1355',
+                    '刘福通拥立韩林儿为小明王，国号大宋，号召天下红巾军响应。现在郭子兴刚死，大家让你表态，你认不认小明王这个共主？',
+                    [
+                        new Choice(
+                            '认小明王为盟主，用他的旗号',
+                            '你有了名分，吸引更多人来投，元军注意力也在刘福通那里。',
+                            { imperialPower: -5, border: -10, bureaucracy: 5 }
+                        ),
+                        new Choice(
+                            '自己称王，不听韩林儿',
+                            '你直接成了元军重点打击对象，压力山大。',
+                            { imperialPower: 15, border: 15 }
+                        ),
+                        new Choice(
+                            '表面承认，实际不听调度',
+                            '典型的缓兵之计，闷声发大财。',
+                            { imperialPower: 5, border: 0, bureaucracy: 0 }
+                        )
+                    ]
+                ));
+
+                // 事件 5: 渡江打集庆（南京）
+                this.allEvents.set('taizu-005', new GameEvent(
+                    'taizu-005',
+                    '朱元璋',
+                    '1356',
+                    '你现在在滁州，粮草不多了。常遇春廖永安这些水军过来投奔你，有人建议你渡江打南京，有人说江北比较安全，别冒险。你怎么决定？',
+                    [
+                        new Choice(
+                            '下定决心，全军渡江',
+                            '打下南京就是你的基业，江南富庶，够你养兵。',
+                            { imperialPower: 10, border: 10, treasury: 20 }
+                        ),
+                        new Choice(
+                            '先打滁州周边，慢慢发展',
+                            '稳扎稳打，但元朝也缓过气来，不好打了。',
+                            { imperialPower: 0, border: -5, treasury: 5 }
+                        ),
+                        new Choice(
+                            '让将士们先打采石矶，试试水',
+                            '试探一下，能打赢再前进。',
+                            { imperialPower: 5, border: 5, treasury: 10 }
+                        )
+                    ]
+                ));
+
+                // 事件 6: 打下南京，杀不杀降？
+                this.allEvents.set('taizu-006', new GameEvent(
+                    'taizu-006',
+                    '朱元璋',
+                    '1356',
+                    '元朝守军投降，几万降兵，你手下将领说降兵反复无常，不如坑杀了永绝后患。你怎么办？',
+                    [
+                        new Choice(
+                            '全部活埋，震慑敌人',
+                            '敌人听说你杀降，以后都拼命死守，百姓也怕你。',
+                            { imperialPower: 10, bureaucracy: 0, people: -20 }
+                        ),
+                        new Choice(
+                            '全部收编，愿走愿留都随意',
+                            '你仁德名声传出去，很多城池主动投降。',
+                            { imperialPower: 0, bureaucracy: 10, people: 15 }
+                        ),
+                        new Choice(
+                            '杀头目，放小兵',
+                            '首恶必办，胁从不问，恩威并施。',
+                            { imperialPower: 5, bureaucracy: 5, people: 5 }
+                        )
+                    ]
+                ));
+
+                // 事件 7: 韩林儿来投，怎么安置？
+                this.allEvents.set('taizu-007', new GameEvent(
+                    'taizu-007',
+                    '朱元璋',
+                    '1363',
+                    '刘福通被元军打败，小明王韩林儿来投奔你。你现在是吴王，小明王是你原来的盟主，你怎么安排他？',
+                    [
+                        new Choice(
+                            '拥立小明王为皇帝，你当丞相',
+                            '你有正统名分，但你头上总有个人。',
+                            { imperialPower: -15, bureaucracy: 5, border: -5 }
+                        ),
+                        new Choice(
+                            '把小明王软禁起来，你掌权',
+                            '你掌握实权，但舆论说你想篡位。',
+                            { imperialPower: 10, bureaucracy: 0 }
+                        ),
+                        new Choice(
+                            '派人沉了小明王，你自己称帝',
+                            '你直接当吴王，以后称帝，背上弑君恶名。',
+                            { imperialPower: 20, bureaucracy: -10 }
+                        )
+                    ]
+                ));
+
+                // 事件 8: 陈友谅称帝，东进鄱阳湖
+                this.allEvents.set('taizu-008', new GameEvent(
+                    'taizu-008',
+                    '朱元璋',
+                    '1363',
+                    '陈友谅杀了徐寿辉，自己称帝，带六十万大军顺江而下，要灭了你。你这边只有二十万，很多人说打不过，赶紧投降或者逃跑。你怎么办？',
+                    [
+                        new Choice(
+                            '坚决主战，亲自带兵迎战',
+                            '胜则得天下，败则身死族灭。',
+                            { imperialPower: 15, border: 20, treasury: -15 }
+                        ),
+                        new Choice(
+                            '守南京城，派使臣诈降',
+                            '用计谋，不一定硬碰硬。',
+                            { imperialPower: 5, border: 10, treasury: -5 }
+                        ),
+                        new Choice(
+                            '放弃南京，跑回江北',
+                            '陈友谅吞并你的地盘，你就完了。',
+                            { imperialPower: -20, border: -5 }
+                        )
+                    ]
+                ));
+
+                // 事件 9: 鄱阳湖大战，张定边直冲你中军
+                this.allEvents.set('taizu-009', new GameEvent(
+                    'taizu-009',
+                    '朱元璋',
+                    '1363',
+                    '决战鄱阳湖，陈友谅手下大将张定边看出你的位置，直接带舰队冲过来，要斩你夺旗。你的船队被冲散，你身边没多少人，怎么办？',
+                    [
+                        new Choice(
+                            '你亲自拔剑上前，拼死抵抗',
+                            '你身先士卒，士气大涨，但你自己也危险。',
+                            { imperialPower: 20, border: 15 }
+                        ),
+                        new Choice(
+                            '命令韩成换上你的衣服吸引敌军，你坐船逃走',
+                            '你活下来了，但牺牲了韩成。',
+                            { imperialPower: 5, border: 5, bureaucracy: -5 }
+                        ),
+                        new Choice(
+                            '派常遇春过来救驾',
+                            '常遇春一箭射中张定边，你得救了。',
+                            { imperialPower: 0, border: 10, bureaucracy: 0 }
+                        )
+                    ]
+                ));
+
+                // 事件 10: 陈友谅死了，怎么处理他的地盘？
+                this.allEvents.set('taizu-010', new GameEvent(
+                    'taizu-010',
+                    '朱元璋',
+                    '1363',
+                    '陈友谅中箭死了，他儿子陈理投降，你拿下了湖北江西。怎么处置陈友谅的旧部和地盘？',
+                    [
+                        new Choice(
+                            '全部杀了，斩草除根',
+                            '你彻底解决了陈家势力，但四川云南还不服你。',
+                            { imperialPower: 10, bureaucracy: -15, people: -15 }
+                        ),
+                        new Choice(
+                            '封陈理做官，拉拢旧部',
+                            '你仁德名声出去，很多人主动投降。',
+                            { imperialPower: 5, bureaucracy: 10, people: 10 }
+                        ),
+                        new Choice(
+                            '流放陈理，解散旧部',
+                            '你解决了问题，也不滥杀。',
+                            { imperialPower: 10, bureaucracy: 0, people: 5 }
+                        )
+                    ]
+                ));
+
+                // 事件 11: 张士诚投降，杀不杀？
+                this.allEvents.set('taizu-011', new GameEvent(
+                    'taizu-011',
+                    '朱元璋',
+                    '1367',
+                    '你打下平江，活捉了张士诚。张士诚原来也是一方诸侯，当过吴王，现在俘虏了，怎么处置？',
+                    [
+                        new Choice(
+                            '杀了张士诚，绝后患',
+                            '你去掉了一个对手，江南平定。',
+                            { imperialPower: 10, bureaucracy: 0 }
+                        ),
+                        new Choice(
+                            '封个官，让他帮你镇守',
+                            '张士诚在江南有人望，说不定以后反你。',
+                            { imperialPower: -10, bureaucracy: 5 }
+                        ),
+                        new Choice(
+                            '软禁起来，养着',
+                            '留他一条命，也不危险。',
+                            { imperialPower: 5, bureaucracy: 0 }
+                        )
+                    ]
+                ));
+
+                // 事件 12: 元朝灭亡，元顺帝跑了，追不追？
+                this.allEvents.set('taizu-012', new GameEvent(
+                    'taizu-012',
+                    '朱元璋',
+                    '1368',
+                    '徐达常遇春打进北京，元顺帝带着后宫跑回蒙古了。有人说一定要穷追猛打，斩草除根，有人说算了，他已经跑了，就让他去吧。你怎么决定？',
+                    [
+                        new Choice(
+                            '命令徐达继续追击，一定要活捉元顺帝',
+                            '你彻底打垮元朝，但大军深入草原，花费巨大。',
+                            { border: -20, treasury: -15, imperialPower: 5 }
+                        ),
+                        new Choice(
+                            '守住长城，不追了',
+                            '你节省了财力，元朝残余还会回来骚扰。',
+                            { border: 5, treasury: 10, imperialPower: 0 }
+                        ),
+                        new Choice(
+                            '招降元顺帝，给个爵位',
+                            '你给台阶，元朝残余说不定就归附了。',
+                            { border: -10, treasury: 0, imperialPower: 10 }
+                        )
+                    ]
+                ));
+
+                // 事件 13: 开国称帝，国号大明
+                this.allEvents.set('taizu-013', new GameEvent(
+                    'taizu-013',
+                    '朱元璋',
+                    '1368',
+                    '你一统江南，打下中原，大家劝你称帝建国。你现在准备称帝，国号叫什么？定都在哪里？',
+                    [
+                        new Choice(
+                            '国号大明，定都南京',
+                            '应天是你发家的地方，江南富庶，适合建都。',
+                            { imperialPower: 10, treasury: 5, people: 5 }
+                        ),
+                        new Choice(
+                            '国号大夏，定都开封',
+                            '中原久经战乱，需要时间恢复。',
+                            { imperialPower: 5, treasury: 0, people: 0 }
+                        ),
+                        new Choice(
+                            '国号吴，定都北京',
+                            '你定都北京，天子守国门，但北方还没完全恢复。',
+                            { imperialPower: 5, border: -5, treasury: -10 }
+                        )
+                    ]
+                ));
+
+                // 事件 14: 宰相人选，杨宪汪广洋还是胡惟庸？
+                this.allEvents.set('taizu-014', new GameEvent(
+                    'taizu-014',
+                    '朱元璋',
+                    '1373',
+                    '开国了，要设丞相，你原来的丞相李善长要退休，你选谁接班？杨宪是你检校出身，帮你刺探情报，胡惟庸是李善长推荐的，汪广洋为人温和。',
+                    [
+                        new Choice(
+                            '用杨宪，他敢斗李善长',
+                            '杨宪帮你盯着李善长，朝廷党争开始了。',
+                            { imperialPower: 10, bureaucracy: -10 }
+                        ),
+                        new Choice(
+                            '用汪广洋，温和派平衡各方',
+                            '大家相安无事，但也没什么作为。',
+                            { imperialPower: 0, bureaucracy: 5 }
+                        ),
+                        new Choice(
+                            '用胡惟庸，李善长推荐',
+                            '胡惟庸能干，但是慢慢专权了。',
+                            { imperialPower: -10, bureaucracy: 0 }
+                        )
+                    ]
+                ));
+
+                // 事件 15: 胡惟庸谋反案
+                this.allEvents.set('taizu-015', new GameEvent(
+                    'taizu-015',
+                    '朱元璋',
+                    '1380',
+                    '有人举报胡惟庸谋反，说他勾结倭寇，私通蒙古，要对你动手。现在证据摆在你面前，你怎么处理？',
+                    [
+                        new Choice(
+                            '大开杀戒，株连九族，杀光所有关联的人',
+                            '你彻底解决了相权威胁，皇权空前集中，但是牵连了好几万人被杀，官场人人自危。',
+                            { imperialPower: 15, bureaucracy: -15, people: -5 }
+                        ),
+                        new Choice(
+                            '只杀胡惟庸，不牵连别人',
+                            '你解决了胡惟庸，也没闹得人心惶惶。',
+                            { imperialPower: 10, bureaucracy: -5, people: 5 }
+                        ),
+                        new Choice(
+                            '调查清楚，证据不足放了他',
+                            '胡惟庸说不定真的会谋反，你养虎为患。',
+                            { imperialPower: -15, bureaucracy: 10 }
+                        )
+                    ]
+                ));
+
+                // 事件 16: 废丞相，权分六部
+                this.allEvents.set('taizu-016', new GameEvent(
+                    'taizu-016',
+                    '朱元璋',
+                    '1380',
+                    '胡惟庸案后，你发现丞相制度对你皇权威胁太大，要不要干脆废掉丞相制度？',
+                    [
+                        new Choice(
+                            '坚决废掉丞相，大权你自己一个人抓',
+                            '你大权独揽，但是以后的皇帝能像你这么能干吗？',
+                            { imperialPower: 20, bureaucracy: -10, treasury: 5 }
+                        ),
+                        new Choice(
+                            '保留丞相，分权制衡',
+                            '你省心，但相权又会慢慢坐大。',
+                            { imperialPower: -15, bureaucracy: 10, treasury: 0 }
+                        ),
+                        new Choice(
+                            '废丞相，设内阁顾问',
+                            '你既有皇权，也有人帮你干活，平衡一下。',
+                            { imperialPower: 10, bureaucracy: 5, treasury: 0 }
+                        )
+                    ]
+                ));
+
+                // 事件 17: 蓝玉骄纵不法
+                this.allEvents.set('taizu-017', new GameEvent(
+                    'taizu-017',
+                    '朱元璋',
+                    '1393',
+                    '蓝玉是开国功臣，打蒙古立了大功，但是他越来越骄横，抢百姓田地，养了好多义子，御史说他，他把御史赶跑了。你怎么处理？',
+                    [
+                        new Choice(
+                            '杀了蓝玉，清除功臣集团',
+                            '你为太子朱标铺平道路，但是开国功臣被杀光了，以后没人帮你儿孙打仗了。',
+                            { imperialPower: 10, bureaucracy: -10, border: -10 }
+                        ),
+                        new Choice(
+                            '夺兵权，贬为庶民',
+                            '你解决了问题，没有赶尽杀绝。',
+                            { imperialPower: 5, bureaucracy: 0, border: -5 }
+                        ),
+                        new Choice(
+                            '睁一只眼闭一只眼，继续用',
+                            '蓝玉越来越骄横，说不定以后造反。',
+                            { imperialPower: -10, border: 10 }
+                        )
+                    ]
+                ));
+
+                // 事件 18: 太子朱标病死，换不换太子？
+                this.allEvents.set('taizu-018', new GameEvent(
+                    'taizu-018',
+                    '朱元璋',
+                    '1392',
+                    '你精心培养的太子朱标病死了，现在要选新太子，你选谁？选朱标的儿子朱允炆，还是选你的儿子燕王朱棣？',
+                    [
+                        new Choice(
+                            '传位给皇孙朱允炆，保持嫡长继承',
+                            '你维持了礼法，但是朱允炆年轻，压不住你的叔叔们。',
+                            { imperialPower: 0, bureaucracy: 5 }
+                        ),
+                        new Choice(
+                            '传位给燕王朱棣，他能干',
+                            '你选了个能干的，但是其他儿子会不服，内战少不了。',
+                            { imperialPower: 5, bureaucracy: -10 }
+                        ),
+                        new Choice(
+                            '把朱棣迁去南昌，剥夺兵权',
+                            '你保了朱允炆，但是朱棣肯定不服。',
+                            { imperialPower: 5, bureaucracy: 0 }
+                        )
+                    ]
+                ));
+
+                // 事件 19: 驾崩前，留给朱允炆什么遗言？
+                this.allEvents.set('taizu-019', new GameEvent(
+                    'taizu-019',
+                    '朱元璋',
+                    '1398',
+                    '你七十一了，快要不行了，朱允炆来见你，你最后告诉他什么？',
+                    [
+                        new Choice(
+                            '记住，一定要削藩，你的叔叔们兵权太大',
+                            '朱允炆上台就削藩，朱棣造反。',
+                            { imperialPower: 5, border: 20 }
+                        ),
+                        new Choice(
+                            '好好用文官，提防武将，保住你的位子',
+                            '你告诉朱允炆要制衡，他自己把握。',
+                            { imperialPower: 0, bureaucracy: 5, border: 5 }
+                        ),
+                        new Choice(
+                            '我把功臣都杀完了，你安心做皇帝，不要折腾',
+                            '你给朱允炆铺平了道路，他会不会听你的就不知道了。',
+                            { imperialPower: 0, bureaucracy: 10, border: 0 }
+                        )
+                    ]
+                ));
+            }
+
+            // 开始新游戏
+            startGame() {
+                // 清空任何 pending 回调
+                this.pendingCallback = null;
+                // 朱元璋（起义阶段）初始属性，都放在安全区间留出调整空间
+                this.attributes = new Attributes(25, 35, 30, 50, 30);
+                this.currentEmperor = {
+                    name: '明太祖 朱元璋',
+                    eraName: '洪武',
+                    startYear: 1368
+                };
+                this.currentEventIndex = 0;
+                this.turnCount = 1;
+
+                // 切换到游戏界面
+                document.getElementById('startScreen').classList.add('hidden');
+                document.getElementById('gameScreen').style.display = 'block';
+
+                // 关闭可能打开的弹窗
+                document.getElementById('resultModal').classList.remove('active');
+
+                // 加载第一个事件
+                this.loadEvent('taizu-001');
+                this.updateUI();
+                this.saveGame();
+            }
+
+            // 继续游戏
+            continueGame() {
+                const saveData = localStorage.getItem('ming-emperor-save');
+                if (!saveData) {
+                    alert('没有找到存档');
+                    return;
+                }
+                const save = JSON.parse(saveData);
+                this.attributes = new Attributes(
+                    save.attrs.imperialPower,
+                    save.attrs.bureaucracy,
+                    save.attrs.people,
+                    save.attrs.border,
+                    save.attrs.treasury
+                );
+                this.currentEmperor = save.currentEmperor;
+                this.currentEventIndex = save.currentEventIndex;
+                this.turnCount = save.turnCount;
+
+                document.getElementById('startScreen').classList.add('hidden');
+                document.getElementById('gameScreen').style.display = 'block';
+                this.renderCurrentEvent();
+                this.updateUI();
+            }
+
+            // 保存游戏
+            saveGame() {
+                const saveData = {
+                    attrs: {
+                        imperialPower: this.attributes.imperialPower,
+                        bureaucracy: this.attributes.bureaucracy,
+                        people: this.attributes.people,
+                        border: this.attributes.border,
+                        treasury: this.attributes.treasury
+                    },
+                    currentEmperor: this.currentEmperor,
+                    currentEventIndex: this.currentEventIndex,
+                    turnCount: this.turnCount
+                };
+                localStorage.setItem('ming-emperor-save', JSON.stringify(saveData));
+            }
+
+            // 重新开始
+            restartGame() {
+                if (confirm('确定要重新开始吗？当前进度会丢失。')) {
+                    this.startGame();
+                }
+            }
+
+            // 切换调试显示
+            toggleDebug() {
+                this.debugMode = document.getElementById('showAttributes').checked;
+                document.getElementById('attributesDebug').style.display = 
+                    this.debugMode ? 'block' : 'none';
+                this.updateUI();
+            }
+
+            // 加载事件
+            loadEvent(eventId) {
+                this.renderCurrentEvent(eventId);
+            }
+
+            // 渲染当前事件
+            renderCurrentEvent(eventId) {
+                let eventObj;
+                if (eventId) {
+                    eventObj = this.allEvents.get(eventId);
+                } else {
+                    // 按顺序，这里简化，我们直接按 taizu-001, taizu-002...
+                    const n = this.currentEventIndex + 1;
+                    const eventId = `taizu-${n < 10 ? '00' + n : n < 100 ? '0' + n : n}`;
+                    eventObj = this.allEvents.get(eventId);
+                }
+
+                if (!eventObj) {
+                    // 这个皇帝所有事件完成，进入下一阶段（这里先提示）
+                    this.showResult(
+                        '明太祖阶段开发中',
+                        `目前已经开发到第 ${this.currentEventIndex + 1} 个事件，明太祖朱元璋一共有19个事件，后续还在开发中。\n\n当前属性：\n皇权: ${this.attributes.imperialPower}\n吏治: ${this.attributes.bureaucracy}\n民生: ${this.attributes.people}\n边患: ${this.attributes.border}\n财政: ${this.attributes.treasury}\n\n接下来我们会继续开发完所有事件。`,
+                        () => {
+                            // 留在当前，不跳转
+                        },
+                        '知道了'
+                    );
+                    return;
+                }
+
+                // 更新皇帝和年份
+                document.getElementById('emperorName').textContent = 
+                    `${eventObj.emperor} · ${this.currentEmperor.eraName}`;
+                document.getElementById('yearDisplay').textContent = 
+                    `公元 ${eventObj.year} 年`;
+
+                // 渲染背景
+                document.getElementById('eventBackground').textContent = 
+                    eventObj.background;
+
+                // 渲染选项
+                const container = document.getElementById('choicesContainer');
+                container.innerHTML = '';
+                eventObj.choices.forEach((choice, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'choice-button';
+                    button.innerHTML = `
+                        <div class="choice-text">${index + 1}. ${choice.text}</div>
+                        ${choice.description ? `<div class="choice-desc"></div>` : ''}
+                    `;
+                    button.onclick = () => this.makeChoice(eventObj, choice);
+                    container.appendChild(button);
+                });
+
+                this.updateUI();
+            }
+
+            // 玩家做出选择
+            makeChoice(eventObj, choice) {
+                // 应用属性变化
+                this.attributes.apply(choice.changes);
+                this.turnCount++;
+
+                // 检查是否游戏结束
+                const checkResult = this.attributes.checkGameOver();
+                if (checkResult.gameOver) {
+                    this.showGameOver(checkResult.reason);
+                    return;
+                }
+
+                // 显示结果
+                this.showResult(
+                    '选择结果',
+                    choice.description,
+                    () => {
+                        this.currentEventIndex++;
+                        this.renderCurrentEvent();
+                        this.saveGame();
+                        this.updateUI();
+                    },
+                    '继续'
+                );
+            }
+
+            // 检查游戏结束
+            checkGameOver() {
+                return this.attributes.checkGameOver();
+            }
+
+            // 显示游戏结束
+            showGameOver(reason) {
+                const totalYears = this.calculateTotalYears();
+                document.getElementById('resultContent').classList.add('game-over');
+                this.showResult(
+                    '大明灭亡',
+                    `${reason}\n\n大明国祚：${totalYears} 年\n\n你可以重新开始，再试一次，看看能不能让大明活得更久。`,
+                    null,
+                    '重新开始'
+                );
+                // 覆盖按钮点击，直接重新开始
+                document.getElementById('resultButton').onclick = () => {
+                    this.closeResult();
+                    this.startGame();
+                };
+            }
+
+            // 计算总国祚
+            calculateTotalYears() {
+                if (!this.currentEmperor || !this.currentEmperor.startYear) {
+                    return 0;
+                }
+                const currentYear = parseInt(document.getElementById('yearDisplay').textContent.replace('公元 ', '').replace(' 年', '')) || this.currentEmperor.startYear;
+                return currentYear - this.currentEmperor.startYear + (this.currentEmperor.startYear > 1300 ? (1368 - this.currentEmperor.startYear) : 0);
+            }
+
+            // 显示结果弹窗
+            showResult(title, text, callback, buttonText = '继续') {
+                document.getElementById('resultTitle').textContent = title;
+                document.getElementById('resultText').textContent = text;
+                document.getElementById('resultButton').textContent = buttonText;
+                document.getElementById('resultModal').classList.add('active');
+                this.pendingCallback = callback;
+            }
+
+            // 关闭结果弹窗
+            closeResult() {
+                document.getElementById('resultModal').classList.remove('active');
+                document.getElementById('resultContent').classList.remove('game-over');
+                document.getElementById('resultContent').classList.remove('victory');
+                if (this.pendingCallback) {
+                    const callback = this.pendingCallback;
+                    this.pendingCallback = null;
+                    if (callback) {
+                        callback();
+                    }
+                }
+                this.pendingCallback = null;
+            }
+
+            // 更新UI显示
+            updateUI() {
+                if (!this.attributes) return;
+
+                // 更新调试属性条
+                this.updateAttrBar('imperialPower', this.attributes.imperialPower);
+                this.updateAttrBar('bureaucracy', this.attributes.bureaucracy);
+                this.updateAttrBar('people', this.attributes.people);
+                this.updateAttrBar('border', this.attributes.border);
+                this.updateAttrBar('treasury', this.attributes.treasury);
+
+                // 更新回合计数
+                document.getElementById('turnCounter').textContent = `第 ${this.turnCount} 个选择`;
+            }
+
+            // 更新单个属性条
+            updateAttrBar(name, value) {
+                const bar = document.getElementById(`bar-${name}`);
+                const val = document.getElementById(`val-${name}`);
+                if (!bar || !val) return;
+
+                const percentage = value;
+                bar.style.width = percentage + '%';
+                val.textContent = value;
+
+                // 判断是否安全
+                bar.classList.remove('safe', 'danger');
+                let isDanger = false;
+                if (name === 'border') {
+                    isDanger = value > 80;
+                } else {
+                    isDanger = value < 20 || value > 80;
+                }
+                bar.classList.add(isDanger ? 'danger' : 'safe');
+            }
+        }
+
+        // 初始化游戏
+        const game = new MingEmperorGame();
+    </script>
+</body>
+</html>
